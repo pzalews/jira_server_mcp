@@ -1,5 +1,5 @@
 # ---- Build stage: install dependencies into an isolated virtualenv ----
-FROM python:3.14-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ RUN mkdir -p jira_mcp && touch jira_mcp/__init__.py && \
     pip --python /opt/venv/bin/python install --no-cache-dir --root-user-action=ignore .
 
 # ---- Runtime stage ----
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # Apply Debian security updates, remove pip (not needed at runtime and it
 # vendors packages with known CVEs), and create a non-root user.
