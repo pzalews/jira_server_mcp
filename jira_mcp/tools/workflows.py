@@ -1,6 +1,9 @@
 from __future__ import annotations
-from typing import Any, Optional
+
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 
@@ -21,11 +24,13 @@ def register_workflows(mcp: FastMCP, client: JiraClient, settings: Settings) -> 
 
     @mcp.tool
     async def get_create_metadata(
-        project_keys: Optional[str] = None,
-        issue_type_names: Optional[str] = None,
+        project_keys: str | None = None,
+        issue_type_names: str | None = None,
         expand: str = "projects.issuetypes.fields",
     ) -> dict:
-        """Get issue creation metadata: required fields, allowed values per project/type.
+        """Get issue creation metadata.
+
+        Returns required fields and allowed values per project/issue type.
 
         Args:
             project_keys: Comma-separated project keys to filter by.

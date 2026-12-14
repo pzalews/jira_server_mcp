@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import base64
 import os
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 from jira_mcp.errors import ReadOnlyModeError, ValidationError
@@ -49,7 +52,8 @@ def register_attachments(mcp: FastMCP, client: JiraClient, settings: Settings) -
         safe_name = os.path.basename(filename)
         if not safe_name or safe_name != filename or ".." in filename:
             raise ValidationError(
-                f"Invalid filename {filename!r}: must not contain path separators or '..'"
+                f"Invalid filename {filename!r}: "
+                "must not contain path separators or '..'"
             )
         try:
             content = base64.b64decode(content_base64)

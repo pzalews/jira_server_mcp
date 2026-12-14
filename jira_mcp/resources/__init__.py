@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 

@@ -1,6 +1,9 @@
 from __future__ import annotations
-from typing import Any, Optional
+
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 from jira_mcp.errors import ReadOnlyModeError
@@ -29,8 +32,8 @@ def register_comments(mcp: FastMCP, client: JiraClient, settings: Settings) -> N
     async def add_comment(
         issue_key: str,
         body: str,
-        visibility_type: Optional[str] = None,
-        visibility_value: Optional[str] = None,
+        visibility_type: str | None = None,
+        visibility_value: str | None = None,
     ) -> dict:
         """Add a comment to a Jira issue.
 
@@ -50,17 +53,15 @@ def register_comments(mcp: FastMCP, client: JiraClient, settings: Settings) -> N
                 "type": visibility_type,
                 "value": visibility_value,
             }
-        return await client.post(
-            f"/rest/api/2/issue/{issue_key}/comment", json=payload
-        )
+        return await client.post(f"/rest/api/2/issue/{issue_key}/comment", json=payload)
 
     @mcp.tool
     async def update_comment(
         issue_key: str,
         comment_id: str,
         body: str,
-        visibility_type: Optional[str] = None,
-        visibility_value: Optional[str] = None,
+        visibility_type: str | None = None,
+        visibility_value: str | None = None,
     ) -> dict:
         """Update the text of an existing comment on a Jira issue."""
         if settings.jira_read_only:
@@ -84,9 +85,7 @@ def register_comments(mcp: FastMCP, client: JiraClient, settings: Settings) -> N
             raise ReadOnlyModeError(
                 "delete_comment is disabled: server is in read-only mode"
             )
-        await client.delete(
-            f"/rest/api/2/issue/{issue_key}/comment/{comment_id}"
-        )
+        await client.delete(f"/rest/api/2/issue/{issue_key}/comment/{comment_id}")
         return {
             "deleted": True,
             "issue_key": issue_key,

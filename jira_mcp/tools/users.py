@@ -1,6 +1,9 @@
 from __future__ import annotations
-from typing import Any, Optional
+
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 from jira_mcp.errors import ValidationError
@@ -31,8 +34,8 @@ def register_users(mcp: FastMCP, client: JiraClient, settings: Settings) -> None
 
     @mcp.tool
     async def get_user(
-        account_id: Optional[str] = None,
-        username: Optional[str] = None,
+        account_id: str | None = None,
+        username: str | None = None,
     ) -> dict:
         """Get a Jira user profile by account ID or username.
 

@@ -20,7 +20,7 @@ FROM python:3.15-slim
 # Apply Debian security updates, remove pip (not needed at runtime and it
 # vendors packages with known CVEs), and create a non-root user.
 RUN apt-get update && \
-    apt-get upgrade -y --no-install-recommends && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* && \
     python -m pip uninstall -y pip && \
     groupadd --gid 1001 jira && \

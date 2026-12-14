@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import logging
-from typing import Any, Optional
+from typing import Any
+
 import httpx
 from tenacity import (
     retry,
@@ -8,6 +10,7 @@ from tenacity import (
     stop_after_attempt,
     wait_exponential,
 )
+
 from jira_mcp.config import Settings
 from jira_mcp.errors import (
     AuthenticationError,
@@ -52,7 +55,7 @@ class JiraClient:
     async def close(self) -> None:
         await self._http.aclose()
 
-    async def __aenter__(self) -> "JiraClient":
+    async def __aenter__(self) -> JiraClient:
         return self
 
     async def __aexit__(self, *_: Any) -> None:
@@ -99,7 +102,7 @@ class JiraClient:
     async def get(
         self,
         path: str,
-        params: Optional[dict[str, Any]] = None,
+        params: dict[str, Any] | None = None,
     ) -> Any:
         logger.debug("GET %s host=%s", path, host_only(self._base_url))
         response = await self._http.get(path, params=params)
@@ -109,13 +112,14 @@ class JiraClient:
     async def post(
         self,
         path: str,
-        json: Optional[dict[str, Any]] = None,
-        files: Optional[dict[str, Any]] = None,
+        json: dict[str, Any] | None = None,
+        files: dict[str, Any] | None = None,
     ) -> Any:
         logger.debug("POST %s host=%s", path, host_only(self._base_url))
         if files:
             # Multipart: add Atlassian CSRF bypass header required for attachments.
-            # Do NOT set Content-Type — httpx sets it with multipart boundary automatically.
+            # Do NOT set Content-Type — httpx sets it automatically, including
+            # the multipart boundary.
             headers = {"X-Atlassian-Token": "no-check"}
             response = await self._http.post(
                 path,
@@ -135,7 +139,7 @@ class JiraClient:
     async def put(
         self,
         path: str,
-        json: Optional[dict[str, Any]] = None,
+        json: dict[str, Any] | None = None,
     ) -> Any:
         logger.debug("PUT %s host=%s", path, host_only(self._base_url))
         response = await self._http.put(path, json=json)
@@ -150,7 +154,7 @@ class JiraClient:
     async def delete(
         self,
         path: str,
-        params: Optional[dict[str, Any]] = None,
+        params: dict[str, Any] | None = None,
     ) -> None:
         logger.debug("DELETE %s host=%s", path, host_only(self._base_url))
         response = await self._http.delete(path, params=params)
@@ -159,7 +163,7 @@ class JiraClient:
     async def paginate(
         self,
         path: str,
-        params: Optional[dict[str, Any]] = None,
+        params: dict[str, Any] | None = None,
         page_size: int = 50,
         result_key: str = "values",
     ) -> list[Any]:

@@ -1,28 +1,39 @@
 from __future__ import annotations
-from typing import Any, Optional
+
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
-from jira_mcp.errors import JiraSoftwareUnavailableError, NotFoundError, ReadOnlyModeError
+from jira_mcp.errors import (
+    JiraSoftwareUnavailableError,
+    NotFoundError,
+    ReadOnlyModeError,
+)
 
 
 def register_agile(mcp: FastMCP, client: JiraClient, settings: Settings) -> None:
 
-    async def _agile_get(path: str, params: Optional[dict[str, Any]] = None) -> Any:
-        """GET wrapper that converts NotFoundError on agile paths to JiraSoftwareUnavailableError."""
+    async def _agile_get(path: str, params: dict[str, Any] | None = None) -> Any:
+        """GET wrapper mapping NotFoundError on agile paths.
+
+        Raises JiraSoftwareUnavailableError instead of NotFoundError.
+        """
         try:
             return await client.get(path, params=params)
         except NotFoundError as exc:
             raise JiraSoftwareUnavailableError(
                 "Jira Software (Agile) APIs are not available on this instance. "
-                "Ensure Jira Software is installed and the calling user has board access."
+                "Ensure Jira Software is installed and the calling user "
+                "has board access."
             ) from exc
 
     @mcp.tool
     async def list_boards(
-        project_key: Optional[str] = None,
-        board_type: Optional[str] = None,
-        name: Optional[str] = None,
+        project_key: str | None = None,
+        board_type: str | None = None,
+        name: str | None = None,
         max_results: int = 50,
     ) -> dict:
         """List Agile boards visible to the current user (Jira Software only).
@@ -50,7 +61,7 @@ def register_agile(mcp: FastMCP, client: JiraClient, settings: Settings) -> None
     @mcp.tool
     async def list_sprints(
         board_id: int,
-        state: Optional[str] = None,
+        state: str | None = None,
         max_results: int = 50,
     ) -> dict:
         """List sprints for an Agile board (Jira Software only).
@@ -74,7 +85,7 @@ def register_agile(mcp: FastMCP, client: JiraClient, settings: Settings) -> None
     @mcp.tool
     async def list_issues_for_board(
         board_id: int,
-        jql: Optional[str] = None,
+        jql: str | None = None,
         max_results: int = 50,
     ) -> dict:
         """List issues in the backlog and active sprint of an Agile board."""
@@ -97,9 +108,9 @@ def register_agile(mcp: FastMCP, client: JiraClient, settings: Settings) -> None
     async def create_sprint(
         board_id: int,
         name: str,
-        start_date: Optional[str] = None,
-        end_date: Optional[str] = None,
-        goal: Optional[str] = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        goal: str | None = None,
     ) -> dict:
         """Create a new sprint on an Agile board (Jira Software only).
 

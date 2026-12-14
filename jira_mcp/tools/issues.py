@@ -1,8 +1,11 @@
 from __future__ import annotations
+
 import logging
 import time
-from typing import Any, Optional
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 from jira_mcp.errors import ReadOnlyModeError, ValidationError
@@ -104,13 +107,13 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
         project_key: str,
         summary: str,
         issue_type: str = "Task",
-        description: Optional[str] = None,
-        assignee: Optional[str] = None,
-        priority: Optional[str] = None,
-        labels: Optional[list[str]] = None,
-        components: Optional[list[str]] = None,
-        fix_versions: Optional[list[str]] = None,
-        custom_fields: Optional[dict[str, Any]] = None,
+        description: str | None = None,
+        assignee: str | None = None,
+        priority: str | None = None,
+        labels: list[str] | None = None,
+        components: list[str] | None = None,
+        fix_versions: list[str] | None = None,
+        custom_fields: dict[str, Any] | None = None,
     ) -> dict:
         """Create a new Jira issue. Returns the created issue key and self URL.
 
@@ -131,7 +134,8 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
         """
         if settings.jira_read_only:
             raise ReadOnlyModeError(
-                "create_issue is disabled: server is in read-only mode (JIRA_READ_ONLY=true)"
+                "create_issue is disabled: server is in read-only mode "
+                "(JIRA_READ_ONLY=true)"
             )
         issue_fields: dict[str, Any] = {
             "project": {"key": project_key},
@@ -157,14 +161,14 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
     @mcp.tool
     async def update_issue(
         issue_key: str,
-        summary: Optional[str] = None,
-        description: Optional[str] = None,
-        assignee: Optional[str] = None,
-        priority: Optional[str] = None,
-        labels: Optional[list[str]] = None,
-        components: Optional[list[str]] = None,
-        fix_versions: Optional[list[str]] = None,
-        custom_fields: Optional[dict[str, Any]] = None,
+        summary: str | None = None,
+        description: str | None = None,
+        assignee: str | None = None,
+        priority: str | None = None,
+        labels: list[str] | None = None,
+        components: list[str] | None = None,
+        fix_versions: list[str] | None = None,
+        custom_fields: dict[str, Any] | None = None,
     ) -> dict:
         """Update one or more fields on an existing Jira issue.
 
@@ -207,7 +211,9 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
             issue_fields.update(custom_fields)
         if not issue_fields:
             raise ValidationError("At least one field must be provided to update_issue")
-        await client.put(f"/rest/api/2/issue/{issue_key}", json={"fields": issue_fields})
+        await client.put(
+            f"/rest/api/2/issue/{issue_key}", json={"fields": issue_fields}
+        )
         return {"updated": True, "issue_key": issue_key}
 
     @mcp.tool
@@ -227,7 +233,7 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
         return {"deleted": True, "issue_key": issue_key}
 
     @mcp.tool
-    async def assign_issue(issue_key: str, assignee: Optional[str] = None) -> dict:
+    async def assign_issue(issue_key: str, assignee: str | None = None) -> dict:
         """Assign a Jira issue to a user. Pass null/None to unassign.
 
         Args:
@@ -247,7 +253,7 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
         from_issue_key: str,
         to_issue_key: str,
         link_type: str,
-        comment_body: Optional[str] = None,
+        comment_body: str | None = None,
     ) -> dict:
         """Create a link between two Jira issues.
 
@@ -285,8 +291,8 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
     async def transition_issue(
         issue_key: str,
         transition_id: str,
-        comment: Optional[str] = None,
-        resolution: Optional[str] = None,
+        comment: str | None = None,
+        resolution: str | None = None,
     ) -> dict:
         """Execute a workflow transition on a Jira issue.
 
@@ -294,7 +300,8 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
             issue_key: Issue to transition.
             transition_id: ID from get_issue_transitions (e.g., '31').
             comment: Optional comment to add during transition.
-            resolution: Optional resolution name when closing (e.g., 'Fixed', 'Won\\'t Fix').
+            resolution: Optional resolution name when closing
+                (e.g., 'Fixed', 'Won\\'t Fix').
         """
         if settings.jira_read_only:
             raise ReadOnlyModeError(
@@ -325,7 +332,7 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
         )
 
     @mcp.tool
-    async def watch_issue(issue_key: str, account_id: Optional[str] = None) -> dict:
+    async def watch_issue(issue_key: str, account_id: str | None = None) -> dict:
         """Watch a Jira issue to receive email notifications.
 
         Watches as the current user if account_id is omitted.
@@ -346,7 +353,7 @@ def register_issues(mcp: FastMCP, client: JiraClient, settings: Settings) -> Non
     @mcp.tool
     async def unwatch_issue(
         issue_key: str,
-        account_id: Optional[str] = None,
+        account_id: str | None = None,
     ) -> dict:
         """Remove a watcher from a Jira issue."""
         if settings.jira_read_only:
