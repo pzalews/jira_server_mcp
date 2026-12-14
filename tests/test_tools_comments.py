@@ -1,9 +1,10 @@
-import pytest
 import httpx
+import pytest
 import respx
-from fastmcp import FastMCP, Client
-from jira_mcp.config import Settings
+from fastmcp import Client, FastMCP
+
 from jira_mcp.client import JiraClient
+from jira_mcp.config import Settings
 from jira_mcp.tools.comments import register_comments
 
 JIRA_URL = "https://jira.test.example.com"
@@ -25,9 +26,13 @@ async def test_list_comments(mcp_setup):
     mcp, _ = mcp_setup
     with respx.mock(base_url=JIRA_URL) as mock:
         mock.get("/rest/api/2/issue/PROJ-1/comment").mock(
-            return_value=httpx.Response(200, json={
-                "comments": [{"id": "101", "body": "Hello"}], "total": 1,
-            })
+            return_value=httpx.Response(
+                200,
+                json={
+                    "comments": [{"id": "101", "body": "Hello"}],
+                    "total": 1,
+                },
+            )
         )
         async with Client(mcp) as c:
             result = await c.call_tool("list_comments", {"issue_key": "PROJ-1"})
@@ -42,9 +47,13 @@ async def test_add_comment(mcp_setup):
             return_value=httpx.Response(201, json={"id": "102", "body": "Added"})
         )
         async with Client(mcp) as c:
-            result = await c.call_tool("add_comment", {
-                "issue_key": "PROJ-1", "body": "This is a comment",
-            })
+            result = await c.call_tool(
+                "add_comment",
+                {
+                    "issue_key": "PROJ-1",
+                    "body": "This is a comment",
+                },
+            )
     assert result is not None
 
 
@@ -56,9 +65,14 @@ async def test_update_comment(mcp_setup):
             return_value=httpx.Response(200, json={"id": "102", "body": "Updated"})
         )
         async with Client(mcp) as c:
-            result = await c.call_tool("update_comment", {
-                "issue_key": "PROJ-1", "comment_id": "102", "body": "Updated text",
-            })
+            result = await c.call_tool(
+                "update_comment",
+                {
+                    "issue_key": "PROJ-1",
+                    "comment_id": "102",
+                    "body": "Updated text",
+                },
+            )
     assert result is not None
 
 
@@ -70,7 +84,11 @@ async def test_delete_comment(mcp_setup):
             return_value=httpx.Response(204)
         )
         async with Client(mcp) as c:
-            result = await c.call_tool("delete_comment", {
-                "issue_key": "PROJ-1", "comment_id": "102",
-            })
+            result = await c.call_tool(
+                "delete_comment",
+                {
+                    "issue_key": "PROJ-1",
+                    "comment_id": "102",
+                },
+            )
     assert result is not None

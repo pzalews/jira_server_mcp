@@ -1,9 +1,10 @@
-import pytest
 import httpx
+import pytest
 import respx
-from fastmcp import FastMCP, Client
-from jira_mcp.config import Settings
+from fastmcp import Client, FastMCP
+
 from jira_mcp.client import JiraClient
+from jira_mcp.config import Settings
 from jira_mcp.tools.agile import register_agile
 
 JIRA_URL = "https://jira.test.example.com"
@@ -25,10 +26,15 @@ async def test_list_boards_returns_data(mcp_setup):
     mcp, _ = mcp_setup
     with respx.mock(base_url=JIRA_URL) as mock:
         mock.get("/rest/agile/1.0/board").mock(
-            return_value=httpx.Response(200, json={
-                "values": [{"id": 1, "name": "PROJ board"}],
-                "total": 1, "startAt": 0, "maxResults": 50,
-            })
+            return_value=httpx.Response(
+                200,
+                json={
+                    "values": [{"id": 1, "name": "PROJ board"}],
+                    "total": 1,
+                    "startAt": 0,
+                    "maxResults": 50,
+                },
+            )
         )
         async with Client(mcp) as c:
             result = await c.call_tool("list_boards", {})
@@ -37,7 +43,7 @@ async def test_list_boards_returns_data(mcp_setup):
 
 @pytest.mark.asyncio
 async def test_list_boards_software_unavailable(mcp_setup):
-    """When Jira Software is not installed, 404 on agile endpoint returns error content."""
+    """Without Jira Software, a 404 on an agile endpoint returns error content."""
     mcp, _ = mcp_setup
     with respx.mock(base_url=JIRA_URL) as mock:
         mock.get("/rest/agile/1.0/board").mock(
@@ -56,10 +62,15 @@ async def test_list_sprints(mcp_setup):
     mcp, _ = mcp_setup
     with respx.mock(base_url=JIRA_URL) as mock:
         mock.get("/rest/agile/1.0/board/1/sprint").mock(
-            return_value=httpx.Response(200, json={
-                "values": [{"id": 10, "name": "Sprint 1", "state": "active"}],
-                "total": 1, "startAt": 0, "maxResults": 50,
-            })
+            return_value=httpx.Response(
+                200,
+                json={
+                    "values": [{"id": 10, "name": "Sprint 1", "state": "active"}],
+                    "total": 1,
+                    "startAt": 0,
+                    "maxResults": 50,
+                },
+            )
         )
         async with Client(mcp) as c:
             result = await c.call_tool("list_sprints", {"board_id": 1})
@@ -68,13 +79,17 @@ async def test_list_sprints(mcp_setup):
 
 @pytest.mark.asyncio
 async def test_agile_unavailable_on_sprint_endpoint(mcp_setup):
-    """404 on sprint endpoint converts to JiraSoftwareUnavailableError (returned as error content)."""
+    """404 on sprint endpoint becomes JiraSoftwareUnavailableError error content."""
     mcp, _ = mcp_setup
     with respx.mock(base_url=JIRA_URL) as mock:
         mock.get("/rest/agile/1.0/board/99/sprint").mock(
-            return_value=httpx.Response(404, json={"errorMessages": ["Board not found"]})
+            return_value=httpx.Response(
+                404, json={"errorMessages": ["Board not found"]}
+            )
         )
         async with Client(mcp) as c:
-            result = await c.call_tool("list_sprints", {"board_id": 99}, raise_on_error=False)
+            result = await c.call_tool(
+                "list_sprints", {"board_id": 99}, raise_on_error=False
+            )
     assert result is not None
     assert result.is_error

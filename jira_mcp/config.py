@@ -1,7 +1,8 @@
 from __future__ import annotations
+
 import base64
-from typing import Optional
-from pydantic import field_validator, model_validator
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,13 +15,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     jira_url: str
-    jira_token: Optional[str] = None
-    jira_username: Optional[str] = None
-    jira_password: Optional[str] = None
-    jira_default_project: Optional[str] = None
+    jira_token: str | None = None
+    jira_username: str | None = None
+    jira_password: str | None = None
+    jira_default_project: str | None = None
     jira_read_only: bool = False
-    jira_log_path: Optional[str] = None
-    jira_custom_headers: Optional[str] = None
+    jira_log_path: str | None = None
+    jira_custom_headers: str | None = None
     mcp_transport: str = "stdio"
     mcp_host: str = "0.0.0.0"
     mcp_port: int = 8000
@@ -37,7 +38,7 @@ class Settings(BaseSettings):
 
     @field_validator("jira_token", "jira_username", "jira_password", mode="before")
     @classmethod
-    def unquote_credentials(cls, v: Optional[str]) -> Optional[str]:
+    def unquote_credentials(cls, v: str | None) -> str | None:
         return _unquote(v) if v is not None else v
 
     @property

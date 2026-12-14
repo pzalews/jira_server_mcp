@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from fastmcp import FastMCP
 
 
@@ -11,7 +12,8 @@ def register_prompts(mcp: FastMCP) -> None:
             f"Summarize Jira issue **{issue_key}** by following these steps:\n\n"
             f"1. Call `get_issue('{issue_key}')` to fetch the full issue details\n"
             f"2. Call `list_comments('{issue_key}')` to retrieve all comments\n"
-            f"3. Call `get_issue_changelog('{issue_key}')` to review the change history\n\n"
+            f"3. Call `get_issue_changelog('{issue_key}')` "
+            "to review the change history\n\n"
             "Produce a structured summary with these sections:\n\n"
             "### Status\n"
             "Current status, priority, and issue type\n\n"
@@ -31,9 +33,11 @@ def register_prompts(mcp: FastMCP) -> None:
     def prepare_issue_update_prompt(issue_key: str) -> str:
         """Generate a prompt to draft a professional update comment for a Jira issue."""
         return (
-            f"Prepare a professional progress update comment for Jira issue **{issue_key}**:\n\n"
+            "Prepare a professional progress update comment "
+            f"for Jira issue **{issue_key}**:\n\n"
             f"1. Call `get_issue('{issue_key}')` to read the current issue state\n"
-            f"2. Call `list_comments('{issue_key}')` to review the most recent comments\n\n"
+            f"2. Call `list_comments('{issue_key}')` "
+            "to review the most recent comments\n\n"
             "Draft a concise, professional comment that:\n"
             "- Summarizes current progress in 2-3 sentences\n"
             "- Calls out any blockers or risks\n"

@@ -1,6 +1,9 @@
 from __future__ import annotations
-from typing import Any, Optional
+
+from typing import Any
+
 from fastmcp import FastMCP
+
 from jira_mcp.client import JiraClient
 from jira_mcp.config import Settings
 
@@ -19,8 +22,8 @@ def register_projects(mcp: FastMCP, client: JiraClient, settings: Settings) -> N
 
     @mcp.tool
     async def list_projects(
-        project_type: Optional[str] = None,
-        expand: Optional[str] = None,
+        project_type: str | None = None,
+        expand: str | None = None,
     ) -> list[dict]:
         """List all projects accessible to the current user.
 

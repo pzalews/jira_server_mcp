@@ -1,8 +1,9 @@
 from __future__ import annotations
+
 import json
 import logging
 import sys
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import urlparse
 
 
@@ -21,7 +22,7 @@ class _JsonFormatter(logging.Formatter):
         return json.dumps(data)
 
 
-def setup_logging(log_path: Optional[str] = None) -> None:
+def setup_logging(log_path: str | None = None) -> None:
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
     if log_path:
         handlers.append(logging.FileHandler(log_path))
@@ -50,9 +51,9 @@ def log_tool_call(
     jira_url: str,
     duration_ms: float,
     status: str,
-    issue_key: Optional[str] = None,
-    project_key: Optional[str] = None,
-    error_category: Optional[str] = None,
+    issue_key: str | None = None,
+    project_key: str | None = None,
+    error_category: str | None = None,
 ) -> None:
     extra: dict[str, Any] = {
         "tool": tool,
